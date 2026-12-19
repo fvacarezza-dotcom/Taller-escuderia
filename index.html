@@ -1,1 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taller de Escudería — 4to Grado</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --ok: #22c55e;
+      --border: #475569;
+      --radius: 12px;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 14px 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: var(--accent);
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .preview-box, .controls-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .preview-stage {
+      background: radial-gradient(circle at 50% 65%, #334155 0%, #0f172a 75%);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 20px 12px 14px;
+      text-align: center;
+      position: relative;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .team-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 6px 12px;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .team-banner .name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--accent);
+      letter-spacing: 0.4px;
+    }
+
+    .team-banner .num {
+      font-weight: 900;
+      font-size: 1.15rem;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 2px 10px;
+      border-radius: 6px;
+    }
+
+    svg.car-svg {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      filter: drop-shadow(0 12px 14px rgba(0,0,0,0.45));
+    }
+
+    svg.suit-svg {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,0.4));
+    }
+
+    .caption {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Controls */
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+    }
+
+    .grid-opts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .grid-opts.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    @media (max-width: 480px) {
+      .grid-opts.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .opt-btn {
+      padding: 9px 10px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover { border-color: var(--accent); }
+
+    .opt-btn.selected {
+      border-color: var(--accent);
+      background: #475569;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+
+    /* Color swatches */
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .swatch {
+      height: 40px;
+      border-radius: 8px;
+      border: 3px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+      transition: transform 0.15s ease;
+    }
+
+    .swatch:hover { transform: scale(1.04); }
+    .swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+
+    .row-inputs {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Footer / Action */
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      background: var(--ok);
+      color: #052e16;
+      border: none;
+      padding: 13px 22px;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Summary modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--panel);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+    }
+
+    .modal h2 {
+      margin-bottom: 12px;
+      color: var(--accent);
+    }
+
+    .summary-list {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .summary-list strong { color: #cbd5e1; }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      header, .tabs, .controls-box, .actions { display: none !important; }
+      .workspace { grid-template-columns: 1fr; }
+      .preview-stage { background: #fff; border: 2px solid #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🏁 Taller de Escudería <span class="badge">4to Grado</span></h1>
+      <button class="btn-secondary" id="btnReset">Reiniciar</button>
+    </header>
+
+    <!-- Pestañas -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="vehiculo">1. Vehículo y Escudería</button>
+      <button class="tab-btn" data-tab="piloto">2. Boxes y Piloto</button>
+    </div>
+
+    <!-- PESTAÑA 1: VEHÍCULO -->
+    <section id="tab-vehiculo" class="tab-panel active">
+      <div class="workspace">
+        <div class="preview-box">
+          <div class="preview-stage">
+            <div class="team-banner">
+              <span class="name" id="previewTeamName">Escudería Sin Nombre</span>
+              <span class="num" id="previewCarNum">#01</span>
+            </div>
+
+            <!-- Auto SVG editable -->
+            <svg class="car-svg" viewBox="0 0 500 220" aria-label="Vista previa del vehículo">
+              <defs>
+                <!-- Patrón militar -->
+                <pattern id="camoPattern" width="60" height="40" patternUnits="userSpaceOnUse">
+                  <rect width="60" height="40" fill="rgba(0,0,0,0.08)" />
+                  <path d="M5,10 Q20,0 32,12 T55,18 L48,32 Q30,38 14,26 Z" fill="#1e293b" opacity="0.55" />
+                  <path d="M35,2 Q48,8 58,2 L58,15 Q42,14 35,2 Z" fill="#4d7c0f" opacity="0.6" />
+                  <circle cx="15" cy="33" r="8" fill="#78716c" opacity="0.45" />
+                </pattern>
+                <!-- Patrón retro / rally -->
+                <pattern id="rallyPattern" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <rect x="0" y="0" width="16" height="16" fill="rgba(255,255,255,0.22)" />
+                  <rect x="16" y="16" width="16" height="16" fill="rgba(255,255,255,0.22)" />
+                </pattern>
+              </defs>
+
+              <!-- Sombra -->
+              <ellipse cx="250" cy="186" rx="195" ry="12" fill="rgba(0,0,0,0.45)" />
+
+              <!-- Carrocería principal (cambia con el color y modelo) -->
+              <path id="carBody" d="M55,150 L62,118 L128,108 L188,68 L312,68 L372,108 L442,118 L448,150 Z"
+                    fill="#ef4444" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />
+
+              <!-- Capa de diseño (franjas, militar, bitono, rally) -->
+              <g id="carDesignLayer"></g>
+
+              <!-- Ventanas -->
+              <path id="carWindows" d="M148,105 L194,76 L298,76 L350,105 Z"
+                    fill="#0f172a" stroke="#334155" stroke-width="2" />
+              <line x1="248" y1="76" x2="248" y2="105" stroke="#475569" stroke-width="3" />
+
+              <!-- Alerón (se muestra en algunos modelos) -->
+              <path id="carSpoiler" d="M58,118 L44,88 L72,92 L76,116 Z"
+                    fill="#0f172a" stroke="#f8fafc" stroke-width="1.5" opacity="0.9" />
+
+              <!-- Puerta y número -->
+              <rect x="206" y="114" width="66" height="30" rx="5" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+              <text id="carDoorNumber" x="239" y="136" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">01</text>
+
+              <!-- Faros -->
+              <rect x="430" y="122" width="16" height="10" rx="3" fill="#fef08a" />
+              <rect x="54" y="122" width="12" height="10" rx="3" fill="#dc2626" />
+
+              <!-- Ruedas (cambia el diseño de llanta) -->
+              <g id="wheelFront"></g>
+              <g id="wheelRear"></g>
+            </svg>
+
+            <div class="caption" id="previewCarCaption">Modelo: Deportivo | Diseño: Franjas | Llantas: Clásicas</div>
+          </div>
+        </div>
+
+        <div class="controls-box">
+          <!-- 1) Modelo de vehículo (8 opciones) -->
+          <div class="field">
+            <label>1. Modelo de vehículo (8 opciones)</label>
+            <div class="grid-opts cols-4" id="modelOpts"></div>
+          </div>
+
+          <!-- 2) Color del vehículo (8 opciones) -->
+          <div class="field">
+            <label>2. Color del vehículo (8 opciones)</label>
+            <div class="swatches" id="carColorOpts"></div>
+          </div>
+
+          <!-- 3) Diseño del vehículo (4 opciones) -->
+          <div class="field">
+            <label>3. Diseño del vehículo (4 opciones)</label>
+            <div class="grid-opts" id="designOpts"></div>
+          </div>
+
+          <!-- 4) Llantas -->
+          <div class="field">
+            <label>4. Llantas</label>
+            <div class="grid-opts cols-4" id="wheelOpts"></div>
+          </div>
+
+          <!-- 5 y 6) Nombre de la escudería y Número del auto -->
+          <div class="field">
+            <label>5. Nombre de la escudería &nbsp;|&nbsp; 6. Número del auto</label>
+            <div class="row-inputs">
+              <input type="text" id="teamNameInput" maxlength="26" placeholder="Ej: Relámpago Azul" />
+              <input type="number" id="carNumInput" min="1" max="99" value="1" placeholder="N°" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: BOXES Y PILOTO -->
+    <section id="tab-piloto" class="tab-panel">
+      <div class="workspace">
+        <div class="preview-box">
+          <div class="preview-stage">
+            <div class="team-banner">
+              <span class="name" id="previewSuitTeam">Boxes &amp; Piloto</span>
+              <span class="num" id="previewSuitNum">#01</span>
+            </div>
+
+            <!-- Silueta de mameluco / uniforme SVG -->
+            <svg class="suit-svg" viewBox="0 0 220 280" aria-label="Vista previa del uniforme">
+              <!-- Casco -->
+              <circle cx="110" cy="48" r="30" fill="#f8fafc" stroke="#0f172a" stroke-width="3" />
+              <rect x="88" y="38" width="44" height="16" rx="8" fill="#0f172a" />
+              <rect x="92" y="41" width="36" height="5" rx="2.5" fill="#38bdf8" opacity="0.6" />
+
+              <!-- Torso y brazos (mameluco base) -->
+              <path id="suitBase"
+                    d="M68,84 L152,84 L182,148 L158,158 L144,122 L144,185 L150,256 L118,256 L110,198 L102,256 L70,256 L76,185 L76,122 L62,158 L38,148 Z"
+                    fill="#ef4444" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />
+
+              <!-- Diseño del mameluco -->
+              <g id="suitDesignLayer"></g>
+
+              <!-- Cinturón -->
+              <rect x="76" y="164" width="68" height="12" rx="3" fill="#0f172a" />
+              <rect x="102" y="166" width="16" height="8" rx="2" fill="#f59e0b" />
+
+              <!-- Número en el pecho -->
+              <circle cx="126" cy="116" r="13" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
+              <text id="suitChestNum" x="126" y="121" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">01</text>
+
+              <!-- Guantes y botas -->
+              <circle cx="48" cy="154" r="9" fill="#0f172a" />
+              <circle cx="172" cy="154" r="9" fill="#0f172a" />
+              <rect x="66" y="252" width="36" height="12" rx="4" fill="#0f172a" />
+              <rect x="118" y="252" width="36" height="12" rx="4" fill="#0f172a" />
+            </svg>
+
+            <div class="caption" id="previewSuitCaption">Uniforme: Rojo Racing | Mameluco: Clásico</div>
+          </div>
+        </div>
+
+        <div class="controls-box">
+          <!-- 7) Color del uniforme de los integrantes -->
+          <div class="field">
+            <label>7. Color del uniforme de los integrantes</label>
+            <div class="swatches" id="suitColorOpts"></div>
+          </div>
+
+          <!-- 8) Diseño del mameluco -->
+          <div class="field">
+            <label>8. Diseño del mameluco</label>
+            <div class="grid-opts" id="suitDesignOpts"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Acciones -->
+    <div class="actions">
+      <button class="btn-primary" id="btnConfirm">✅ Confirmar Escudería y Ver Ficha</button>
+    </div>
+  </div>
+
+  <!-- Modal de Ficha Final -->
+  <div class="modal-backdrop" id="summaryModal">
+    <div class="modal">
+      <h2>Ficha de la Escudería</h2>
+      <div class="summary-list" id="summaryContent"></div>
+      <div class="actions" style="margin-top: 8px;">
+        <button class="btn-secondary" id="btnCopy">Copiar texto</button>
+        <button class="btn-secondary" id="btnPrint">Imprimir / PDF</button>
+        <button class="btn-primary" id="btnCloseModal">Seguir editando</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODELS = [
+      { id: 'deportivo', name: 'Deportivo', path: 'M55,150 L62,118 L128,108 L188,68 L312,68 L372,108 L442,118 L448,150 Z', spoiler: true },
+      { id: 'rally',     name: 'Rally',     path: 'M58,150 L66,112 L132,104 L172,62 L326,62 L368,104 L440,114 L446,150 Z', spoiler: true },
+      { id: 'pickup',    name: 'Pick-up',   path: 'M52,150 L56,110 L205,110 L214,62 L336,62 L368,108 L446,116 L448,150 Z', spoiler: false },
+      { id: 'buggy',     name: 'Buggy',     path: 'M62,150 L82,110 L145,100 L195,70 L292,70 L358,108 L434,124 L438,150 Z', spoiler: true },
+      { id: 'muscle',    name: 'Muscle',    path: 'M52,150 L56,116 L138,108 L192,74 L300,74 L350,108 L448,112 L450,150 Z', spoiler: false },
+      { id: 'compacto',  name: 'Compacto',  path: 'M72,150 L80,104 L158,64 L298,64 L366,104 L428,118 L432,150 Z', spoiler: false },
+      { id: 'suv',       name: '4x4 SUV',   path: 'M54,150 L60,104 L96,62 L316,62 L368,104 L444,114 L448,150 Z', spoiler: false },
+      { id: 'formula',   name: 'Fórmula',   path: 'M48,150 L68,120 L145,118 L210,92 L300,96 L390,124 L452,134 L450,150 Z', spoiler: true }
+    ];
+
+    const COLORS = [
+      { id: 'rojo',     name: 'Rojo',     hex: '#ef4444' },
+      { id: 'azul',     name: 'Azul',     hex: '#2563eb' },
+      { id: 'amarillo', name: 'Amarillo', hex: '#eab308' },
+      { id: 'verde',    name: 'Verde',    hex: '#16a34a' },
+      { id: 'naranja',  name: 'Naranja',  hex: '#f97316' },
+      { id: 'violeta',  name: 'Violeta',  hex: '#7c3aed' },
+      { id: 'negro',    name: 'Negro',    hex: '#1e293b' },
+      { id: 'blanco',   name: 'Blanco',   hex: '#e2e8f0' }
+    ];
+
+    const DESIGNS = [
+      { id: 'franjas', name: 'Franjas' },
+      { id: 'militar', name: 'Diseño Militar' },
+      { id: 'bitono',  name: 'Bitono' },
+      { id: 'rally',   name: 'Ajedrez / Rally' }
+    ];
+
+    const WHEELS = [
+      { id: 'clasica',  name: 'Clásicas',  spokes: 5 },
+      { id: 'multiray', name: 'Deportiva', spokes: 8 },
+      { id: 'offroad',  name: 'Off-Road',  spokes: 6 },
+      { id: 'aero',     name: 'Aero',      spokes: 0 }
+    ];
+
+    const SUIT_DESIGNS = [
+      { id: 'clasico',   name: 'Clásico Liso' },
+      { id: 'franjas',   name: 'Franjas Laterales' },
+      { id: 'hombros',   name: 'Hombros en Contraste' },
+      { id: 'ajedrez',   name: 'Banda Ajedrez' }
+    ];
+
+    const state = {
+      model: MODELS[0],
+      carColor: COLORS[1],
+      design: DESIGNS[0],
+      wheel: WHEELS[0],
+      teamName: 'Escudería Relámpago',
+      carNum: '01',
+      suitColor: COLORS[1],
+      suitDesign: SUIT_DESIGNS[0]
+    };
+
+    // Helpers de pestañas
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function buildButtons(containerId, items, key, isColor = false) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = '';
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (isColor) {
+          btn.className = 'swatch' + (state[key].id === item.id ? ' selected' : '');
+          btn.style.background = item.hex;
+          btn.textContent = item.name;
+        } else {
+          btn.className = 'opt-btn' + (state[key].id === item.id ? ' selected' : '');
+          btn.textContent = item.name;
+        }
+        btn.addEventListener('click', () => {
+          state[key] = item;
+          buildButtons(containerId, items, key, isColor);
+          render();
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function drawWheel(cx, cy, style) {
+      const rimColor = style.id === 'offroad' ? '#94a3b8' : '#e2e8f0';
+      let inner = '';
+      if (style.id === 'aero') {
+        inner = `<circle cx="${cx}" cy="${cy}" r="14" fill="#334155" stroke="${rimColor}" stroke-width="2" />
+                 <circle cx="${cx}" cy="${cy}" r="5" fill="#f59e0b" />`;
+      } else {
+        for (let i = 0; i < style.spokes; i++) {
+          const angle = (i * 360) / style.spokes;
+          inner += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 14}" stroke="${rimColor}" stroke-width="3" transform="rotate(${angle} ${cx} ${cy})" />`;
+        }
+        inner += `<circle cx="${cx}" cy="${cy}" r="5" fill="#f59e0b" />`;
+      }
+      const tireStroke = style.id === 'offroad' ? 'stroke="#0f172a" stroke-width="5" stroke-dasharray="6,4"' : 'stroke="#0f172a" stroke-width="2"';
+      return `<g>
+        <circle cx="${cx}" cy="${cy}" r="28" fill="#111827" ${tireStroke} />
+        <circle cx="${cx}" cy="${cy}" r="17" fill="#1e293b" stroke="${rimColor}" stroke-width="2.5" />
+        ${inner}
+      </g>`;
+    }
+
+    function render() {
+      const numFormatted = String(state.carNum || 1).padStart(2, '0');
+      const teamLabel = state.teamName.trim() || 'Escudería Sin Nombre';
+
+      // Banners y números
+      document.getElementById('previewTeamName').textContent = teamLabel;
+      document.getElementById('previewSuitTeam').textContent = teamLabel;
+      document.getElementById('previewCarNum').textContent = '#' + numFormatted;
+      document.getElementById('previewSuitNum').textContent = '#' + numFormatted;
+      document.getElementById('carDoorNumber').textContent = numFormatted;
+      document.getElementById('suitChestNum').textContent = numFormatted;
+
+      // Auto
+      const carBody = document.getElementById('carBody');
+      carBody.setAttribute('d', state.model.path);
+      carBody.setAttribute('fill', state.carColor.hex);
+      document.getElementById('carSpoiler').style.display = state.model.spoiler ? 'block' : 'none';
+
+      // Diseño sobre el auto
+      const designLayer = document.getElementById('carDesignLayer');
+      if (state.design.id === 'franjas') {
+        designLayer.innerHTML = `
+          <polygon points="105,150 155,150 235,68 185,68" fill="#f8fafc" opacity="0.85" />
+          <polygon points="168,150 184,150 264,68 248,68" fill="#f59e0b" opacity="0.95" />`;
+      } else if (state.design.id === 'militar') {
+        designLayer.innerHTML = `<path d="${state.model.path}" fill="url(#camoPattern)" />`;
+      } else if (state.design.id === 'bitono') {
+        designLayer.innerHTML = `<path d="M55,150 L448,150 L448,132 L55,132 Z" fill="#0f172a" opacity="0.72" />
+                                 <line x1="56" y1="132" x2="446" y2="132" stroke="#f8fafc" stroke-width="3" />`;
+      } else {
+        designLayer.innerHTML = `<path d="${state.model.path}" fill="url(#rallyPattern)" />`;
+      }
+
+      // Ruedas
+      document.getElementById('wheelRear').innerHTML = drawWheel(132, 154, state.wheel);
+      document.getElementById('wheelFront').innerHTML = drawWheel(366, 154, state.wheel);
+
+      document.getElementById('previewCarCaption').textContent =
+        `Modelo: ${state.model.name} | Color: ${state.carColor.name} | Diseño: ${state.design.name} | Llantas: ${state.wheel.name}`;
+
+      // Piloto / Mameluco
+      document.getElementById('suitBase').setAttribute('fill', state.suitColor.hex);
+      const suitLayer = document.getElementById('suitDesignLayer');
+      if (state.suitDesign.id === 'franjas') {
+        suitLayer.innerHTML = `
+          <rect x="82" y="86" width="10" height="168" fill="#f8fafc" opacity="0.85" />
+          <rect x="128" y="86" width="10" height="168" fill="#f8fafc" opacity="0.85" />`;
+      } else if (state.suitDesign.id === 'hombros') {
+        suitLayer.innerHTML = `
+          <path d="M68,84 L152,84 L165,112 L55,112 Z" fill="#0f172a" opacity="0.8" />
+          <line x1="60" y1="112" x2="160" y2="112" stroke="#f59e0b" stroke-width="4" />`;
+      } else if (state.suitDesign.id === 'ajedrez') {
+        suitLayer.innerHTML = `<rect x="76" y="132" width="68" height="22" fill="url(#rallyPattern)" />`;
+      } else {
+        suitLayer.innerHTML = '';
+      }
+
+      document.getElementById('previewSuitCaption').textContent =
+        `Uniforme: ${state.suitColor.name} | Mameluco: ${state.suitDesign.name}`;
+    }
+
+    // Inputs de texto y número
+    document.getElementById('teamNameInput').value = state.teamName;
+    document.getElementById('teamNameInput').addEventListener('input', e => {
+      state.teamName = e.target.value;
+      render();
+    });
+
+    document.getElementById('carNumInput').addEventListener('input', e => {
+      let val = parseInt(e.target.value, 10);
+      if (isNaN(val) || val < 1) val = 1;
+      if (val > 99) val = 99;
+      state.carNum = val;
+      render();
+    });
+
+    // Botón reiniciar
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.model = MODELS[0];
+      state.carColor = COLORS[1];
+      state.design = DESIGNS[0];
+      state.wheel = WHEELS[0];
+      state.teamName = 'Escudería Relámpago';
+      state.carNum = '01';
+      state.suitColor = COLORS[1];
+      state.suitDesign = SUIT_DESIGNS[0];
+      document.getElementById('teamNameInput').value = state.teamName;
+      document.getElementById('carNumInput').value = 1;
+      initButtons();
+      render();
+    });
+
+    // Modal de resumen
+    function getSummaryText() {
+      return `Escudería: ${state.teamName || 'Sin nombre'} (#${String(state.carNum).padStart(2, '0')})\n` +
+             `Modelo: ${state.model.name}\n` +
+             `Color del vehículo: ${state.carColor.name}\n` +
+             `Diseño del vehículo: ${state.design.name}\n` +
+             `Llantas: ${state.wheel.name}\n` +
+             `Color del uniforme: ${state.suitColor.name}\n` +
+             `Diseño del mameluco: ${state.suitDesign.name}`;
+    }
+
+    document.getElementById('btnConfirm').addEventListener('click', () => {
+      document.getElementById('summaryContent').innerHTML =
+        `<strong>Escudería:</strong> ${state.teamName || 'Sin nombre'} <strong>#${String(state.carNum).padStart(2, '0')}</strong><br>` +
+        `<strong>1. Modelo:</strong> ${state.model.name}<br>` +
+        `<strong>2. Color del auto:</strong> ${state.carColor.name}<br>` +
+        `<strong>3. Diseño:</strong> ${state.design.name}<br>` +
+        `<strong>4. Llantas:</strong> ${state.wheel.name}<br>` +
+        `<strong>7. Color del uniforme:</strong> ${state.suitColor.name}<br>` +
+        `<strong>8. Diseño del mameluco:</strong> ${state.suitDesign.name}`;
+      document.getElementById('summaryModal').classList.add('open');
+    });
+
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      document.getElementById('summaryModal').classList.remove('open');
+    });
+
+    document.getElementById('btnCopy').addEventListener('click', () => {
+      navigator.clipboard.writeText(getSummaryText());
+      document.getElementById('btnCopy').textContent = '¡Copiado!';
+      setTimeout(() => { document.getElementById('btnCopy').textContent = 'Copiar texto'; }, 1500);
+    });
+
+    document.getElementById('btnPrint').addEventListener('click', () => {
+      document.getElementById('summaryModal').classList.remove('open');
+      window.print();
+    });
+
+    function initButtons() {
+      buildButtons('modelOpts', MODELS, 'model');
+      buildButtons('carColorOpts', COLORS, 'carColor', true);
+      buildButtons('designOpts', DESIGNS, 'design');
+      buildButtons('wheelOpts', WHEELS, 'wheel');
+      buildButtons('suitColorOpts', COLORS, 'suitColor', true);
+      buildButtons('suitDesignOpts', SUIT_DESIGNS, 'suitDesign');
+    }
+
+    initButtons();
+    render();
+  </script>
+</body>
+</html>
