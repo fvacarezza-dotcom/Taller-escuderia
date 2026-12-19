@@ -155,6 +155,17 @@
       border-radius: 6px;
     }
 
+    .car-img {
+      display: none;
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      max-height: 230px;
+      object-fit: contain;
+      border-radius: 8px;
+      filter: drop-shadow(0 12px 14px rgba(0,0,0,0.45));
+    }
+
     svg.car-svg {
       width: 100%;
       max-width: 460px;
@@ -373,6 +384,9 @@
               <span class="num" id="previewCarNum">#01</span>
             </div>
 
+            <!-- Auto PNG de prueba (se activa cuando el modelo tiene `img`) -->
+            <img id="carImg" class="car-img" alt="Vista previa del vehículo" />
+
             <!-- Auto SVG editable -->
             <svg class="car-svg" viewBox="0 0 500 220" aria-label="Vista previa del vehículo">
               <defs>
@@ -544,14 +558,14 @@
 
   <script>
     const MODELS = [
-      { id: 'deportivo', name: 'Deportivo', path: 'M55,150 L62,118 L128,108 L188,68 L312,68 L372,108 L442,118 L448,150 Z', spoiler: true },
-      { id: 'rally',     name: 'Rally',     path: 'M58,150 L66,112 L132,104 L172,62 L326,62 L368,104 L440,114 L446,150 Z', spoiler: true },
-      { id: 'pickup',    name: 'Pick-up',   path: 'M52,150 L56,110 L205,110 L214,62 L336,62 L368,108 L446,116 L448,150 Z', spoiler: false },
-      { id: 'buggy',     name: 'Buggy',     path: 'M62,150 L82,110 L145,100 L195,70 L292,70 L358,108 L434,124 L438,150 Z', spoiler: true },
-      { id: 'muscle',    name: 'Muscle',    path: 'M52,150 L56,116 L138,108 L192,74 L300,74 L350,108 L448,112 L450,150 Z', spoiler: false },
-      { id: 'compacto',  name: 'Compacto',  path: 'M72,150 L80,104 L158,64 L298,64 L366,104 L428,118 L432,150 Z', spoiler: false },
-      { id: 'suv',       name: '4x4 SUV',   path: 'M54,150 L60,104 L96,62 L316,62 L368,104 L444,114 L448,150 Z', spoiler: false },
-      { id: 'formula',   name: 'Fórmula',   path: 'M48,150 L68,120 L145,118 L210,92 L300,96 L390,124 L452,134 L450,150 Z', spoiler: true }
+      { id: 'deportivo', name: 'Deportivo (PNG)', img: 'assets/autos/auto-01.png', spoiler: true },
+      { id: 'rally',     name: 'Rally',           path: 'M58,150 L66,112 L132,104 L172,62 L326,62 L368,104 L440,114 L446,150 Z', spoiler: true },
+      { id: 'pickup',    name: 'Pick-up',         path: 'M52,150 L56,110 L205,110 L214,62 L336,62 L368,108 L446,116 L448,150 Z', spoiler: false },
+      { id: 'buggy',     name: 'Buggy',           path: 'M62,150 L82,110 L145,100 L195,70 L292,70 L358,108 L434,124 L438,150 Z', spoiler: true },
+      { id: 'muscle',    name: 'Muscle',          path: 'M52,150 L56,116 L138,108 L192,74 L300,74 L350,108 L448,112 L450,150 Z', spoiler: false },
+      { id: 'compacto',  name: 'Compacto',        path: 'M72,150 L80,104 L158,64 L298,64 L366,104 L428,118 L432,150 Z', spoiler: false },
+      { id: 'suv',       name: '4x4 SUV',         path: 'M54,150 L60,104 L96,62 L316,62 L368,104 L444,114 L448,150 Z', spoiler: false },
+      { id: 'formula',   name: 'Fórmula',         path: 'M48,150 L68,120 L145,118 L210,92 L300,96 L390,124 L452,134 L450,150 Z', spoiler: true }
     ];
 
     const COLORS = [
@@ -663,11 +677,24 @@
       document.getElementById('carDoorNumber').textContent = numFormatted;
       document.getElementById('suitChestNum').textContent = numFormatted;
 
-      // Auto
+      // Auto: alterna entre PNG externo y SVG editable
+      const carImg = document.getElementById('carImg');
+      const carSvg = document.querySelector('.car-svg');
       const carBody = document.getElementById('carBody');
-      carBody.setAttribute('d', state.model.path);
-      carBody.setAttribute('fill', state.carColor.hex);
-      document.getElementById('carSpoiler').style.display = state.model.spoiler ? 'block' : 'none';
+      const carSpoiler = document.getElementById('carSpoiler');
+
+      if (state.model.img) {
+        carImg.src = state.model.img;
+        carImg.alt = `Modelo ${state.model.name}`;
+        carImg.style.display = 'block';
+        carSvg.style.display = 'none';
+      } else {
+        carImg.style.display = 'none';
+        carSvg.style.display = 'block';
+        carBody.setAttribute('d', state.model.path);
+        carBody.setAttribute('fill', state.carColor.hex);
+        carSpoiler.style.display = state.model.spoiler ? 'block' : 'none';
+      }
 
       // Diseño sobre el auto
       const designLayer = document.getElementById('carDesignLayer');
