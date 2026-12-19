@@ -384,8 +384,11 @@
               <span class="num" id="previewCarNum">#01</span>
             </div>
 
-            <!-- Auto PNG de prueba (se activa cuando el modelo tiene `img`) -->
-            <img id="carImg" class="car-img" alt="Vista previa del vehículo" />
+            <!-- Contenedor del Auto PNG + Capa de Diseño -->
+            <div id="carImgWrap" style="position: relative; display: none; width: 100%; max-width: 460px; margin: 0 auto;">
+              <img id="carImg" class="car-img" style="display: block; width: 100%; height: auto;" alt="Vista previa del vehículo" />
+              <div id="carImgDesign" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.65;"></div>
+            </div>
 
             <!-- Auto SVG editable -->
             <svg class="car-svg" viewBox="0 0 500 220" aria-label="Vista previa del vehículo">
@@ -580,10 +583,12 @@
     ];
 
     const DESIGNS = [
-      { id: 'franjas', name: 'Franjas' },
-      { id: 'militar', name: 'Diseño Militar' },
+      { id: 'liso',    name: 'Liso / Sin diseño' },
+      { id: 'franjas', name: 'Rayas Laterales' },
       { id: 'bitono',  name: 'Bitono' },
-      { id: 'rally',   name: 'Ajedrez / Rally' }
+      { id: 'panal',   name: 'Nido de Abejas' },
+      { id: 'militar', name: 'Militar' },
+      { id: 'retro',   name: 'Retro' }
     ];
 
     const WHEELS = [
@@ -683,13 +688,56 @@
       const carBody = document.getElementById('carBody');
       const carSpoiler = document.getElementById('carSpoiler');
 
+     const carImgWrap = document.getElementById('carImgWrap');
+      const carImg = document.getElementById('carImg');
+      const carImgDesign = document.getElementById('carImgDesign');
+      const carSvg = document.querySelector('.car-svg');
+      const carBody = document.getElementById('carBody');
+      const carSpoiler = document.getElementById('carSpoiler');
+
       if (state.model.img) {
         carImg.src = state.model.img;
         carImg.alt = `Modelo ${state.model.name}`;
-        carImg.style.display = 'block';
+        carImgWrap.style.display = 'block';
         carSvg.style.display = 'none';
+
+        // Usa el mismo PNG como molde para que el diseño NO se salga del auto
+        carImgDesign.style.webkitMaskImage = `url('${state.model.img}')`;
+        carImgDesign.style.maskImage = `url('${state.model.img}')`;
+        carImgDesign.style.webkitMaskSize = 'contain';
+        carImgDesign.style.maskSize = 'contain';
+        carImgDesign.style.webkitMaskRepeat = 'no-repeat';
+        carImgDesign.style.maskRepeat = 'no-repeat';
+        carImgDesign.style.webkitMaskPosition = 'center';
+        carImgDesign.style.maskPosition = 'center';
+
+        // Textura CSS según el diseño elegido
+        if (state.design.id === 'franjas') {
+          carImgDesign.style.background = 'linear-gradient(115deg, transparent 22%, #ffffff 22%, #ffffff 29%, transparent 29%, transparent 32%, #f59e0b 32%, #f59e0b 37%, transparent 37%)';
+          carImgDesign.style.mixBlendMode = 'overlay';
+          carImgDesign.style.opacity = '0.85';
+        } else if (state.design.id === 'bitono') {
+          carImgDesign.style.background = 'linear-gradient(to bottom, transparent 58%, #0f172a 58%)';
+          carImgDesign.style.mixBlendMode = 'multiply';
+          carImgDesign.style.opacity = '0.75';
+        } else if (state.design.id === 'panal') {
+          carImgDesign.style.background = 'radial-gradient(circle, transparent 35%, rgba(15,23,42,0.55) 36%, rgba(15,23,42,0.55) 55%, transparent 56%) 0 0 / 18px 18px, radial-gradient(circle, transparent 35%, rgba(15,23,42,0.55) 36%, rgba(15,23,42,0.55) 55%, transparent 56%) 9px 9px / 18px 18px';
+          carImgDesign.style.mixBlendMode = 'multiply';
+          carImgDesign.style.opacity = '0.6';
+        } else if (state.design.id === 'militar') {
+          carImgDesign.style.background = 'radial-gradient(circle at 20% 30%, #365314 15%, transparent 16%), radial-gradient(circle at 60% 70%, #1c1917 20%, transparent 21%), radial-gradient(circle at 80% 25%, #78716c 18%, transparent 19%), #4d7c0f';
+          carImgDesign.style.backgroundSize = '90px 70px';
+          carImgDesign.style.mixBlendMode = 'multiply';
+          carImgDesign.style.opacity = '0.75';
+        } else if (state.design.id === 'retro') {
+          carImgDesign.style.background = 'repeating-linear-gradient(90deg, #f59e0b 0px, #f59e0b 14px, #ef4444 14px, #ef4444 28px, #fef08a 28px, #fef08a 42px)';
+          carImgDesign.style.mixBlendMode = 'overlay';
+          carImgDesign.style.opacity = '0.65';
+        } else {
+          carImgDesign.style.background = 'none';
+        }
       } else {
-        carImg.style.display = 'none';
+        carImgWrap.style.display = 'none';
         carSvg.style.display = 'block';
         carBody.setAttribute('d', state.model.path);
         carBody.setAttribute('fill', state.carColor.hex);
