@@ -168,11 +168,24 @@
       border-radius: 8px;
     }
 
+    /* Capa fantasma para fundido suave al cambiar de color en PNG */
+    #carImgPrev {
+      opacity: 0;
+      z-index: 2;
+    }
+
+    #carImgPrev.fading-out {
+      transition: opacity 0.24s ease-out;
+      opacity: 0 !important;
+    }
+
     #carImgDesign {
       position: absolute;
       inset: 0;
       pointer-events: none;
       border-radius: 8px;
+      z-index: 3;
+      transition: opacity 0.2s ease;
     }
 
     svg.car-svg {
@@ -182,11 +195,20 @@
       filter: drop-shadow(0 10px 12px rgba(15, 23, 42, 0.18));
     }
 
+    /* Transición suave de color en los modelos SVG */
+    #carBody {
+      transition: fill 0.25s ease;
+    }
+
     svg.suit-svg {
       width: 100%;
       max-width: 240px;
       height: auto;
       filter: drop-shadow(0 8px 12px rgba(15, 23, 42, 0.18));
+    }
+
+    #suitBase {
+      transition: fill 0.25s ease;
     }
 
     .caption { font-size: 0.88rem; color: var(--muted); margin-top: 8px; }
@@ -350,6 +372,7 @@
               <div id="carImgWrap">
                 <img id="carBaseImg" class="car-img" alt="Base del vehículo" />
                 <img id="carImg" class="car-layer-abs" alt="Color de carrocería" />
+                <img id="carImgPrev" class="car-layer-abs" alt="" aria-hidden="true" />
                 <div id="carImgDesign"></div>
               </div>
 
@@ -556,6 +579,7 @@
     };
 
     let fadeTimer = null;
+    let lastRenderedBodySrc = '';
 
     function switchModelWithFade(newModel) {
       if (state.model.id === newModel.id) return;
@@ -566,6 +590,7 @@
 
       fadeTimer = setTimeout(() => {
         state.model = newModel;
+        lastRenderedBodySrc = ''; // Evita crossfade de color encima del cambio de modelo
         render();
         requestAnimationFrame(() => {
           wrap.classList.remove('is-fading');
@@ -573,279 +598,8 @@
       }, 200);
     }
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-      });
-    });
+    function triggerPngColorCrossfade(prevSrc) {
+      const carImgPrev = document.getElementById('carImgPrev');
+      if (!carImgPrev || !prevSrc) return;
 
-    function buildButtons(containerId, items, key, isColor = false) {
-      const box = document.getElementById(containerId);
-      if (!box) return;
-      box.innerHTML = '';
-      items.forEach(item => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        if (isColor) {
-          btn.className = 'swatch' + (state[key].id === item.id ? ' selected' : '');
-          btn.style.background = item.hex;
-          btn.textContent = item.name;
-        } else {
-          btn.className = 'opt-btn' + (state[key].id === item.id ? ' selected' : '');
-          btn.textContent = item.name;
-        }
-        btn.addEventListener('click', () => {
-          if (key === 'model') {
-            box.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
-            btn.classList.add('selected');
-            switchModelWithFade(item);
-          } else {
-            state[key] = item;
-            buildButtons(containerId, items, key, isColor);
-            render();
-          }
-        });
-        box.appendChild(btn);
-      });
-    }
-
-    function drawWheel(cx, cy, style) {
-      const rimColor = style.id === 'offroad' ? '#94a3b8' : '#e2e8f0';
-      let inner = '';
-      if (style.id === 'aero') {
-        inner = `<circle cx="${cx}" cy="${cy}" r="14" fill="#334155" stroke="${rimColor}" stroke-width="2" />
-                 <circle cx="${cx}" cy="${cy}" r="5" fill="#f59e0b" />`;
-      } else {
-        for (let i = 0; i < style.spokes; i++) {
-          const angle = (i * 360) / style.spokes;
-          inner += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 14}" stroke="${rimColor}" stroke-width="3" transform="rotate(${angle} ${cx} ${cy})" />`;
-        }
-        inner += `<circle cx="${cx}" cy="${cy}" r="5" fill="#f59e0b" />`;
-      }
-      const tireStroke = style.id === 'offroad' ? 'stroke="#0f172a" stroke-width="5" stroke-dasharray="6,4"' : 'stroke="#0f172a" stroke-width="2"';
-      return `<g>
-        <circle cx="${cx}" cy="${cy}" r="28" fill="#111827" ${tireStroke} />
-        <circle cx="${cx}" cy="${cy}" r="17" fill="#1e293b" stroke="${rimColor}" stroke-width="2.5" />
-        ${inner}
-      </g>`;
-    }
-
-    function render() {
-      const numFormatted = String(state.carNum || 1).padStart(2, '0');
-      const teamLabel = state.teamName.trim() || 'Escudería Sin Nombre';
-
-      document.getElementById('previewTeamName').textContent = teamLabel;
-      document.getElementById('previewSuitTeam').textContent = teamLabel;
-      document.getElementById('previewCarNum').textContent = '#' + numFormatted;
-      document.getElementById('previewSuitNum').textContent = '#' + numFormatted;
-      document.getElementById('carDoorNumber').textContent = numFormatted;
-      document.getElementById('suitChestNum').textContent = numFormatted;
-
-      const carImgWrap = document.getElementById('carImgWrap');
-      const carBaseImg = document.getElementById('carBaseImg');
-      const carImg = document.getElementById('carImg');
-      const carImgDesign = document.getElementById('carImgDesign');
-      const carSvg = document.querySelector('.car-svg');
-      const carBody = document.getElementById('carBody');
-      const carSpoiler = document.getElementById('carSpoiler');
-
-      if (state.model.img && carImgWrap && carImg && carImgDesign) {
-        const activeBodyImg =
-          (state.model.masks && state.model.masks[state.carColor.id]) || state.model.img;
-
-        if (carBaseImg) {
-          carBaseImg.src = state.model.img;
-          carBaseImg.alt = `Base ${state.model.name}`;
-        }
-
-        carImg.onerror = () => {
-          carImg.onerror = null;
-          carImg.src = state.model.img;
-        };
-        carImg.src = activeBodyImg;
-        carImg.alt = `Modelo ${state.model.name} - ${state.carColor.name}`;
-        carImg.style.opacity = '1';
-        carImg.style.mixBlendMode = 'normal';
-
-        carImgWrap.style.display = 'block';
-        if (carSvg) carSvg.style.display = 'none';
-
-        const maskUrl = `url("${activeBodyImg}")`;
-        carImgDesign.style.webkitMaskImage = maskUrl;
-        carImgDesign.style.maskImage = maskUrl;
-        carImgDesign.style.webkitMaskSize = 'contain';
-        carImgDesign.style.maskSize = 'contain';
-        carImgDesign.style.webkitMaskRepeat = 'no-repeat';
-        carImgDesign.style.maskRepeat = 'no-repeat';
-        carImgDesign.style.webkitMaskPosition = 'center';
-        carImgDesign.style.maskPosition = 'center';
-        carImgDesign.style.backgroundColor = 'transparent';
-        carImgDesign.style.backgroundRepeat = 'repeat';
-
-        if (state.design.id === 'franjas') {
-          carImgDesign.style.backgroundImage = 'linear-gradient(115deg, transparent 22%, #ffffff 22%, #ffffff 29%, transparent 29%, transparent 32%, #f59e0b 32%, #f59e0b 37%, transparent 37%)';
-          carImgDesign.style.backgroundSize = '100% 100%';
-          carImgDesign.style.mixBlendMode = 'overlay';
-          carImgDesign.style.opacity = '0.85';
-        } else if (state.design.id === 'bitono') {
-          carImgDesign.style.backgroundImage = 'linear-gradient(to bottom, transparent 58%, #0f172a 58%)';
-          carImgDesign.style.backgroundSize = '100% 100%';
-          carImgDesign.style.mixBlendMode = 'multiply';
-          carImgDesign.style.opacity = '0.75';
-        } else if (state.design.id === 'panal') {
-          carImgDesign.style.backgroundImage = 'radial-gradient(circle, transparent 35%, rgba(15,23,42,0.55) 36%, rgba(15,23,42,0.55) 55%, transparent 56%)';
-          carImgDesign.style.backgroundSize = '18px 18px';
-          carImgDesign.style.mixBlendMode = 'multiply';
-          carImgDesign.style.opacity = '0.65';
-        } else if (state.design.id === 'militar') {
-          carImgDesign.style.backgroundColor = '#4d7c0f';
-          carImgDesign.style.backgroundImage = 'radial-gradient(circle at 20% 30%, #365314 16%, transparent 17%), radial-gradient(circle at 70% 65%, #1c1917 20%, transparent 21%)';
-          carImgDesign.style.backgroundSize = '90px 70px';
-          carImgDesign.style.mixBlendMode = 'multiply';
-          carImgDesign.style.opacity = '0.75';
-        } else if (state.design.id === 'retro') {
-          carImgDesign.style.backgroundImage = 'repeating-linear-gradient(90deg, #f59e0b 0px, #f59e0b 14px, #ef4444 14px, #ef4444 28px, #fef08a 28px, #fef08a 42px)';
-          carImgDesign.style.backgroundSize = '100% 100%';
-          carImgDesign.style.mixBlendMode = 'overlay';
-          carImgDesign.style.opacity = '0.65';
-        } else {
-          carImgDesign.style.backgroundImage = 'none';
-          carImgDesign.style.opacity = '0';
-        }
-      } else {
-        if (carImgWrap) carImgWrap.style.display = 'none';
-        if (carSvg) carSvg.style.display = 'block';
-        if (carBody && state.model.path) {
-          carBody.setAttribute('d', state.model.path);
-          carBody.setAttribute('fill', state.carColor.hex);
-        }
-        if (carSpoiler) carSpoiler.style.display = state.model.spoiler ? 'block' : 'none';
-      }
-
-      const designLayer = document.getElementById('carDesignLayer');
-      if (designLayer && state.model.path) {
-        if (state.design.id === 'franjas') {
-          designLayer.innerHTML = `
-            <polygon points="105,150 155,150 235,68 185,68" fill="#f8fafc" opacity="0.85" />
-            <polygon points="168,150 184,150 264,68 248,68" fill="#f59e0b" opacity="0.95" />`;
-        } else if (state.design.id === 'militar') {
-          designLayer.innerHTML = `<path d="${state.model.path}" fill="url(#camoPattern)" />`;
-        } else if (state.design.id === 'bitono') {
-          designLayer.innerHTML = `<path d="M55,150 L448,150 L448,132 L55,132 Z" fill="#0f172a" opacity="0.72" />
-                                   <line x1="56" y1="132" x2="446" y2="132" stroke="#f8fafc" stroke-width="3" />`;
-        } else {
-          designLayer.innerHTML = `<path d="${state.model.path}" fill="url(#rallyPattern)" />`;
-        }
-      }
-
-      const wheelRear = document.getElementById('wheelRear');
-      const wheelFront = document.getElementById('wheelFront');
-      if (wheelRear) wheelRear.innerHTML = drawWheel(132, 154, state.wheel);
-      if (wheelFront) wheelFront.innerHTML = drawWheel(366, 154, state.wheel);
-
-      document.getElementById('previewCarCaption').textContent =
-        `Modelo: ${state.model.name} | Color: ${state.carColor.name} | Diseño: ${state.design.name} | Llantas: ${state.wheel.name}`;
-
-      document.getElementById('suitBase').setAttribute('fill', state.suitColor.hex);
-      const suitLayer = document.getElementById('suitDesignLayer');
-      if (state.suitDesign.id === 'franjas') {
-        suitLayer.innerHTML = `
-          <rect x="82" y="86" width="10" height="168" fill="#f8fafc" opacity="0.85" />
-          <rect x="128" y="86" width="10" height="168" fill="#f8fafc" opacity="0.85" />`;
-      } else if (state.suitDesign.id === 'hombros') {
-        suitLayer.innerHTML = `
-          <path d="M68,84 L152,84 L165,112 L55,112 Z" fill="#0f172a" opacity="0.8" />
-          <line x1="60" y1="112" x2="160" y2="112" stroke="#f59e0b" stroke-width="4" />`;
-      } else if (state.suitDesign.id === 'ajedrez') {
-        suitLayer.innerHTML = `<rect x="76" y="132" width="68" height="22" fill="url(#rallyPattern)" />`;
-      } else {
-        suitLayer.innerHTML = '';
-      }
-
-      document.getElementById('previewSuitCaption').textContent =
-        `Uniforme: ${state.suitColor.name} | Mameluco: ${state.suitDesign.name}`;
-    }
-
-    document.getElementById('teamNameInput').value = state.teamName;
-    document.getElementById('teamNameInput').addEventListener('input', e => {
-      state.teamName = e.target.value;
-      render();
-    });
-
-    document.getElementById('carNumInput').addEventListener('input', e => {
-      let val = parseInt(e.target.value, 10);
-      if (isNaN(val) || val < 1) val = 1;
-      if (val > 99) val = 99;
-      state.carNum = val;
-      render();
-    });
-
-    document.getElementById('btnReset').addEventListener('click', () => {
-      state.model = MODELS[0];
-      state.carColor = COLORS[1];
-      state.design = DESIGNS[0];
-      state.wheel = WHEELS[0];
-      state.teamName = 'Escudería Relámpago';
-      state.carNum = '01';
-      state.suitColor = COLORS[1];
-      state.suitDesign = SUIT_DESIGNS[0];
-      document.getElementById('teamNameInput').value = state.teamName;
-      document.getElementById('carNumInput').value = 1;
-      initButtons();
-      render();
-    });
-
-    function getSummaryText() {
-      return `Escudería: ${state.teamName || 'Sin nombre'} (#${String(state.carNum).padStart(2, '0')})\n` +
-             `Modelo: ${state.model.name}\n` +
-             `Color del vehículo: ${state.carColor.name}\n` +
-             `Diseño del vehículo: ${state.design.name}\n` +
-             `Llantas: ${state.wheel.name}\n` +
-             `Color del uniforme: ${state.suitColor.name}\n` +
-             `Diseño del mameluco: ${state.suitDesign.name}`;
-    }
-
-    document.getElementById('btnConfirm').addEventListener('click', () => {
-      document.getElementById('summaryContent').innerHTML =
-        `<strong>Escudería:</strong> ${state.teamName || 'Sin nombre'} <strong>#${String(state.carNum).padStart(2, '0')}</strong><br>` +
-        `<strong>1. Modelo:</strong> ${state.model.name}<br>` +
-        `<strong>2. Color del auto:</strong> ${state.carColor.name}<br>` +
-        `<strong>3. Diseño:</strong> ${state.design.name}<br>` +
-        `<strong>4. Llantas:</strong> ${state.wheel.name}<br>` +
-        `<strong>7. Color del uniforme:</strong> ${state.suitColor.name}<br>` +
-        `<strong>8. Diseño del mameluco:</strong> ${state.suitDesign.name}`;
-      document.getElementById('summaryModal').classList.add('open');
-    });
-
-    document.getElementById('btnCloseModal').addEventListener('click', () => {
-      document.getElementById('summaryModal').classList.remove('open');
-    });
-
-    document.getElementById('btnCopy').addEventListener('click', () => {
-      navigator.clipboard.writeText(getSummaryText());
-      document.getElementById('btnCopy').textContent = '¡Copiado!';
-      setTimeout(() => { document.getElementById('btnCopy').textContent = 'Copiar texto'; }, 1500);
-    });
-
-    document.getElementById('btnPrint').addEventListener('click', () => {
-      document.getElementById('summaryModal').classList.remove('open');
-      window.print();
-    });
-
-    function initButtons() {
-      buildButtons('modelOpts', MODELS, 'model');
-      buildButtons('carColorOpts', COLORS, 'carColor', true);
-      buildButtons('designOpts', DESIGNS, 'design');
-      buildButtons('wheelOpts', WHEELS, 'wheel');
-      buildButtons('suitColorOpts', COLORS, 'suitColor', true);
-      buildButtons('suitDesignOpts', SUIT_DESIGNS, 'suitDesign');
-    }
-
-    initButtons();
-    render();
-  </script>
-</body>
-</html>
+      carImgPrev.class
