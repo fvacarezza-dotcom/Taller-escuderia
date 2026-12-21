@@ -46,6 +46,8 @@
 
     header h1 { font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
 
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
     .badge {
       background: var(--accent);
       color: #0f172a;
@@ -125,7 +127,6 @@
       border-radius: 6px;
     }
 
-    /* Contenedor con transición fade para el cambio de vehículo */
     #carVisualWrap {
       width: 100%;
       display: flex;
@@ -136,9 +137,7 @@
       opacity: 1;
     }
 
-    #carVisualWrap.is-fading {
-      opacity: 0;
-    }
+    #carVisualWrap.is-fading { opacity: 0; }
 
     #carImgWrap {
       position: relative;
@@ -168,16 +167,8 @@
       border-radius: 8px;
     }
 
-    /* Capa fantasma para fundido suave al cambiar de color en PNG */
-    #carImgPrev {
-      opacity: 0;
-      z-index: 2;
-    }
-
-    #carImgPrev.fading-out {
-      transition: opacity 0.24s ease-out;
-      opacity: 0 !important;
-    }
+    #carImgPrev { opacity: 0; z-index: 2; }
+    #carImgPrev.fading-out { transition: opacity 0.24s ease-out; opacity: 0 !important; }
 
     #carImgDesign {
       position: absolute;
@@ -195,10 +186,7 @@
       filter: drop-shadow(0 10px 12px rgba(15, 23, 42, 0.18));
     }
 
-    /* Transición suave de color en los modelos SVG */
-    #carBody {
-      transition: fill 0.25s ease;
-    }
+    #carBody { transition: fill 0.25s ease; }
 
     svg.suit-svg {
       width: 100%;
@@ -207,9 +195,7 @@
       filter: drop-shadow(0 8px 12px rgba(15, 23, 42, 0.18));
     }
 
-    #suitBase {
-      transition: fill 0.25s ease;
-    }
+    #suitBase { transition: fill 0.25s ease; }
 
     .caption { font-size: 0.88rem; color: var(--muted); margin-top: 8px; }
 
@@ -301,6 +287,7 @@
     }
 
     .btn-secondary:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-secondary.muted { opacity: 0.65; }
 
     .modal-backdrop {
       display: none;
@@ -351,7 +338,10 @@
   <div class="app">
     <header>
       <h1>🏁 Taller de Escudería <span class="badge">4to Grado</span></h1>
-      <button class="btn-secondary" id="btnReset">Reiniciar</button>
+      <div class="header-actions">
+        <button class="btn-secondary" id="btnSound" title="Activar o silenciar sonidos">🔊 Sonido</button>
+        <button class="btn-secondary" id="btnReset">Reiniciar</button>
+      </div>
     </header>
 
     <div class="tabs">
@@ -578,19 +568,128 @@
       suitDesign: SUIT_DESIGNS[0]
     };
 
+    // --- Sintetizador suave con Web Audio API (sin archivos externos) ---
+    const sfx = {
+      ctx: null,
+      enabled: true,
+      lastColorTime: 0,
+
+      ensureContext() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+
+      // Whoosh suave para cambio de vehículo
+      playModelSwitch() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const duration = 0.24;
+
+        // Ruido filtrado para aire/movimiento suave
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.setValueAtTime(1.4, now);
+        filter.frequency.setValueAtTime(320, now);
+        filter.frequency.exponentialRampToValueAtTime(920, now + duration * 0.55);
+        filter.frequency.exponentialRampToValueAtTime(280, now + duration);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.09, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + duration);
+
+        // Toque grave muy suave tipo "box"
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
+
+        oscGain.gain.setValueAtTime(0.001, now);
+        oscGain.gain.linearRampToValueAtTime(0.05, now + 0.02);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+        osc.connect(oscGain);
+        oscGain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      },
+
+      // Pop/blip cristalino y suave para cambio de color
+      playColorChange() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        if (now - this.lastColorTime < 0.045) return;
+        this.lastColorTime = now;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.075);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.065, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+    };
+
+    const btnSound = document.getElementById('btnSound');
+    btnSound.addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      btnSound.textContent = sfx.enabled ? '🔊 Sonido' : '🔇 Silencio';
+      btnSound.classList.toggle('muted', !sfx.enabled);
+      if (sfx.enabled) sfx.playColorChange();
+    });
+
     let fadeTimer = null;
     let lastRenderedBodySrc = '';
 
     function switchModelWithFade(newModel) {
       if (state.model.id === newModel.id) return;
 
+      sfx.playModelSwitch();
       const wrap = document.getElementById('carVisualWrap');
       clearTimeout(fadeTimer);
       wrap.classList.add('is-fading');
 
       fadeTimer = setTimeout(() => {
         state.model = newModel;
-        lastRenderedBodySrc = ''; // Evita crossfade de color encima del cambio de modelo
+        lastRenderedBodySrc = '';
         render();
         requestAnimationFrame(() => {
           wrap.classList.remove('is-fading');
@@ -606,7 +705,6 @@
       carImgPrev.src = prevSrc;
       carImgPrev.style.opacity = '1';
 
-      // Forzar reflow para que la transición arranque limpia
       void carImgPrev.offsetWidth;
       carImgPrev.classList.add('fading-out');
     }
@@ -641,7 +739,9 @@
             btn.classList.add('selected');
             switchModelWithFade(item);
           } else {
+            const changed = state[key].id !== item.id;
             state[key] = item;
+            if (key === 'carColor' && changed) sfx.playColorChange();
             buildButtons(containerId, items, key, isColor);
             render();
           }
