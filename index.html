@@ -14,6 +14,7 @@
       --accent: #f59e0b;
       --accent-hover: #d97706;
       --ok: #16a34a;
+      --danger: #dc2626;
       --border: #cbd5e1;
       --radius: 12px;
     }
@@ -30,6 +31,42 @@
 
     .app { max-width: 1180px; margin: 0 auto; }
 
+    /* Login */
+    .login-wrap {
+      max-width: 440px;
+      margin: 48px auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .login-wrap h1 { font-size: 1.45rem; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .login-wrap p { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
+    .login-error {
+      display: none;
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .login-error.open { display: block; }
+    .demo-hint {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+
     header {
       display: flex;
       flex-wrap: wrap;
@@ -44,9 +81,9 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
 
-    header h1 { font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+    header h1 { font-size: 1.35rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     .badge {
       background: var(--accent);
@@ -59,12 +96,13 @@
       letter-spacing: 0.5px;
     }
 
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
 
     .tab-btn {
       flex: 1;
+      min-width: 190px;
       padding: 12px 16px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       border: 2px solid var(--border);
       border-radius: var(--radius);
@@ -83,7 +121,7 @@
     .workspace { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
     @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
 
-    .preview-box, .controls-box {
+    .preview-box, .controls-box, .panel-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -155,6 +193,8 @@
       object-fit: contain;
       border-radius: 8px;
       filter: drop-shadow(0 10px 12px rgba(15, 23, 42, 0.18));
+      position: relative;
+      z-index: 1;
     }
 
     .car-layer-abs {
@@ -167,7 +207,8 @@
       border-radius: 8px;
     }
 
-    #carImgPrev { opacity: 0; z-index: 2; }
+    #carImg { z-index: 2; }
+    #carImgPrev { opacity: 0; z-index: 3; }
     #carImgPrev.fading-out { transition: opacity 0.24s ease-out; opacity: 0 !important; }
 
     #carImgDesign {
@@ -175,7 +216,7 @@
       inset: 0;
       pointer-events: none;
       border-radius: 8px;
-      z-index: 3;
+      z-index: 4;
       transition: opacity 0.2s ease;
     }
 
@@ -247,7 +288,7 @@
 
     .row-inputs { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
 
-    input[type="text"], input[type="number"] {
+    input[type="text"], input[type="number"], input[type="password"] {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
@@ -279,15 +320,36 @@
       background: #ffffff;
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 12px 18px;
+      padding: 11px 16px;
       border-radius: var(--radius);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .btn-secondary:hover { background: #f8fafc; border-color: #94a3b8; }
     .btn-secondary.muted { opacity: 0.65; }
+
+    /* Panel de control */
+    .panel-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .panel-grid { grid-template-columns: 1fr; } }
+    .stage-score { font-size: 2rem; font-weight: 900; color: #b45309; margin: 6px 0; }
+    .team-photo-box {
+      width: 100%;
+      min-height: 180px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .team-photo-box img { width: 100%; max-height: 240px; object-fit: cover; display: block; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: var(--card); color: #334155; font-weight: 800; }
 
     .modal-backdrop {
       display: none;
@@ -335,18 +397,42 @@
   </style>
 </head>
 <body>
-  <div class="app">
+  <!-- PANTALLA DE LOGIN -->
+  <section id="loginScreen" class="login-wrap">
+    <h1>🏁 Ingreso a Boxes</h1>
+    <p>Ingresá el usuario o código de tu escudería y el PIN de 4 dígitos.</p>
+    <div id="loginError" class="login-error"></div>
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginTeamInput">Usuario / Código de escudería</label>
+        <input type="text" id="loginTeamInput" autocomplete="username" placeholder="Ej: relampago" required />
+      </div>
+      <div class="field">
+        <label for="loginPinInput">PIN</label>
+        <input type="password" id="loginPinInput" inputmode="numeric" maxlength="8" placeholder="Ej: 1234" required />
+      </div>
+      <button type="submit" class="btn-primary" style="width: 100%;">Entrar al Taller y Panel</button>
+    </form>
+    <div class="demo-hint">
+      <strong>Modo demo local:</strong> Si aún no configuraste <code>SHEET_API_URL</code>, podés probar con <code>relampago</code> / PIN <code>1234</code> o <code>condor</code> / PIN <code>4321</code>.
+    </div>
+  </section>
+
+  <!-- APP PRINCIPAL -->
+  <div id="appShell" class="app" style="display: none;">
     <header>
       <h1>🏁 Taller de Escudería <span class="badge">4to Grado</span></h1>
       <div class="header-actions">
         <button class="btn-secondary" id="btnSound" title="Activar o silenciar sonidos">🔊 Sonido</button>
         <button class="btn-secondary" id="btnReset">Reiniciar</button>
+        <button class="btn-secondary" id="btnLogout">Salir</button>
       </div>
     </header>
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="vehiculo">1. Vehículo y Escudería</button>
       <button class="tab-btn" data-tab="piloto">2. Boxes y Piloto</button>
+      <button class="tab-btn" data-tab="panel">3. Panel de Control</button>
     </div>
 
     <section id="tab-vehiculo" class="tab-panel active">
@@ -418,6 +504,14 @@
             <div class="grid-opts" id="designOpts"></div>
           </div>
 
+          <div class="field" id="bitonoColorField" style="display: none;">
+            <label>Color del bitono</label>
+            <div class="grid-opts" style="grid-template-columns: repeat(2, 1fr);">
+              <button type="button" class="opt-btn" data-bitono="negro">Negro</button>
+              <button type="button" class="opt-btn" data-bitono="blanco">Blanco</button>
+            </div>
+          </div>
+
           <div class="field">
             <label>4. Llantas</label>
             <div class="grid-opts cols-4" id="wheelOpts"></div>
@@ -479,6 +573,43 @@
       </div>
     </section>
 
+    <section id="tab-panel" class="tab-panel">
+      <div class="panel-grid">
+        <div class="panel-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <span class="badge">Etapa 1</span>
+              <h2 id="stage1Title" style="margin-top:6px;">Buenos Aires - La Pampa</h2>
+            </div>
+            <button class="btn-secondary" id="btnRefreshPanel">🔄 Actualizar puntaje</button>
+          </div>
+          <div class="stage-score" id="stage1Points">0 / 0 pts</div>
+          <p class="caption" id="panelStatusText">Datos cargados desde el tablero de la escudería.</p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Actividad</th>
+                <th>Puntos</th>
+                <th>Observación</th>
+              </tr>
+            </thead>
+            <tbody id="activitiesBody">
+              <tr><td colspan="3">Todavía no hay actividades cargadas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel-card">
+          <h2>Integrantes de la escudería</h2>
+          <p class="caption" id="panelTeamSubtitle">Escudería activa</p>
+          <div class="team-photo-box" id="teamPhotoBox">
+            <span class="caption">Foto de integrantes pendiente de carga</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="actions">
       <button class="btn-primary" id="btnConfirm">✅ Confirmar Escudería y Ver Ficha</button>
     </div>
@@ -497,6 +628,63 @@
   </div>
 
   <script>
+    const SHEET_API_URL = ''; // Pegá acá la URL de tu Web App de Google Apps Script
+
+    const DEMO_TEAMS = {
+      relampago: {
+        pin: '1234',
+        team: {
+          team_id: 'relampago',
+          team_name: 'Escudería Relámpago',
+          car_num: '01',
+          color_id: 'azul',
+          design_id: 'bitono',
+          bitono_color: 'negro',
+          wheel_id: 'clasica',
+          photo_url: ''
+        },
+        stages: [
+          {
+            stage_id: 'etapa-1',
+            stage_name: 'Buenos Aires - La Pampa',
+            total_points: 60,
+            total_max: 75,
+            activities: [
+              { activity_name: 'Trivia de rutas', points: 25, max_points: 30, note: 'Muy buen mapa' },
+              { activity_name: 'Cálculo de combustible', points: 20, max_points: 20, note: 'Sin errores' },
+              { activity_name: 'Crónica de viaje', points: 15, max_points: 25, note: 'Falta cerrar conclusión' }
+            ]
+          }
+        ]
+      },
+      condor: {
+        pin: '4321',
+        team: {
+          team_id: 'condor',
+          team_name: 'Escudería Cóndor',
+          car_num: '07',
+          color_id: 'rojo',
+          design_id: 'franjas',
+          bitono_color: 'blanco',
+          wheel_id: 'multiray',
+          photo_url: ''
+        },
+        stages: [
+          {
+            stage_id: 'etapa-1',
+            stage_name: 'Buenos Aires - La Pampa',
+            total_points: 52,
+            total_max: 75,
+            activities: [
+              { activity_name: 'Trivia de rutas', points: 22, max_points: 30, note: 'Buen trabajo en equipo' },
+              { activity_name: 'Cálculo de combustible', points: 16, max_points: 20, note: 'Revisar unidades' },
+              { activity_name: 'Crónica de viaje', points: 14, max_points: 25, note: 'Sumar ejemplos' }
+            ]
+          }
+        ]
+      }
+    };
+
     const MODELS = [
       {
         id: 'deportivo',
@@ -535,12 +723,12 @@
     ];
 
     const DESIGNS = [
-      { id: 'liso',    name: 'Liso / Sin diseño' },
-      { id: 'franjas', name: 'Rayas Laterales' },
-      { id: 'bitono',  name: 'Bitono' },
-      { id: 'panal',   name: 'Nido de Abejas' },
-      { id: 'militar', name: 'Militar' },
-      { id: 'retro',   name: 'Retro' }
+      { id: 'liso',         name: 'Liso' },
+      { id: 'horizontales', name: 'Rayas horizontales' },
+      { id: 'franjas',      name: 'Rayas laterales' },
+      { id: 'panal',        name: 'Nido de abejas' },
+      { id: 'retro',        name: 'Retro' },
+      { id: 'bitono',       name: 'Bitono' }
     ];
 
     const WHEELS = [
@@ -558,22 +746,24 @@
     ];
 
     const state = {
+      teamId: '',
+      pin: '',
       model: MODELS[0],
       carColor: COLORS[1],
       design: DESIGNS[0],
+      bitonoColor: 'negro',
       wheel: WHEELS[0],
       teamName: 'Escudería Relámpago',
       carNum: '01',
       suitColor: COLORS[1],
-      suitDesign: SUIT_DESIGNS[0]
+      suitDesign: SUIT_DESIGNS[0],
+      panelData: null
     };
 
-    // --- Sintetizador suave con Web Audio API (sin archivos externos) ---
     const sfx = {
       ctx: null,
       enabled: true,
       lastColorTime: 0,
-
       ensureContext() {
         if (!this.enabled) return null;
         if (!this.ctx) {
@@ -581,86 +771,38 @@
           if (!AudioCtx) return null;
           this.ctx = new AudioCtx();
         }
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         return this.ctx;
       },
-
-      // Whoosh suave para cambio de vehículo
       playModelSwitch() {
         const ctx = this.ensureContext();
         if (!ctx) return;
-
         const now = ctx.currentTime;
-        const duration = 0.24;
-
-        // Ruido filtrado para aire/movimiento suave
-        const bufferSize = Math.floor(ctx.sampleRate * duration);
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
-        }
-
-        const noise = ctx.createBufferSource();
-        noise.buffer = buffer;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.Q.setValueAtTime(1.4, now);
-        filter.frequency.setValueAtTime(320, now);
-        filter.frequency.exponentialRampToValueAtTime(920, now + duration * 0.55);
-        filter.frequency.exponentialRampToValueAtTime(280, now + duration);
-
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.09, now + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        noise.start(now);
-        noise.stop(now + duration);
-
-        // Toque grave muy suave tipo "box"
         const osc = ctx.createOscillator();
-        const oscGain = ctx.createGain();
+        const gain = ctx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.setValueAtTime(180, now);
         osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
-
-        oscGain.gain.setValueAtTime(0.001, now);
-        oscGain.gain.linearRampToValueAtTime(0.05, now + 0.02);
-        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-
-        osc.connect(oscGain);
-        oscGain.connect(ctx.destination);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.16);
       },
-
-      // Pop/blip cristalino y suave para cambio de color
       playColorChange() {
         const ctx = this.ensureContext();
         if (!ctx) return;
-
         const now = ctx.currentTime;
         if (now - this.lastColorTime < 0.045) return;
         this.lastColorTime = now;
-
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-
         osc.type = 'sine';
         osc.frequency.setValueAtTime(520, now);
         osc.frequency.exponentialRampToValueAtTime(760, now + 0.075);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.065, now + 0.012);
+        gain.gain.setValueAtTime(0.06, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
@@ -681,30 +823,24 @@
 
     function switchModelWithFade(newModel) {
       if (state.model.id === newModel.id) return;
-
       sfx.playModelSwitch();
       const wrap = document.getElementById('carVisualWrap');
       clearTimeout(fadeTimer);
       wrap.classList.add('is-fading');
-
       fadeTimer = setTimeout(() => {
         state.model = newModel;
         lastRenderedBodySrc = '';
         render();
-        requestAnimationFrame(() => {
-          wrap.classList.remove('is-fading');
-        });
+        requestAnimationFrame(() => wrap.classList.remove('is-fading'));
       }, 200);
     }
 
     function triggerPngColorCrossfade(prevSrc) {
       const carImgPrev = document.getElementById('carImgPrev');
       if (!carImgPrev || !prevSrc) return;
-
       carImgPrev.classList.remove('fading-out');
       carImgPrev.src = prevSrc;
       carImgPrev.style.opacity = '1';
-
       void carImgPrev.offsetWidth;
       carImgPrev.classList.add('fading-out');
     }
@@ -715,6 +851,13 @@
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('[data-bitono]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.bitonoColor = btn.dataset.bitono;
+        render();
       });
     });
 
@@ -782,6 +925,14 @@
       document.getElementById('carDoorNumber').textContent = numFormatted;
       document.getElementById('suitChestNum').textContent = numFormatted;
 
+      const bitonoField = document.getElementById('bitonoColorField');
+      if (bitonoField) {
+        bitonoField.style.display = state.design.id === 'bitono' ? 'block' : 'none';
+        bitonoField.querySelectorAll('[data-bitono]').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.bitono === state.bitonoColor);
+        });
+      }
+
       const carImgWrap = document.getElementById('carImgWrap');
       const carBaseImg = document.getElementById('carBaseImg');
       const carImg = document.getElementById('carImg');
@@ -789,6 +940,8 @@
       const carSvg = document.querySelector('.car-svg');
       const carBody = document.getElementById('carBody');
       const carSpoiler = document.getElementById('carSpoiler');
+      const bitonoHex = state.bitonoColor === 'blanco' ? '#f8fafc' : '#0f172a';
+      const bitonoBlend = state.bitonoColor === 'blanco' ? 'screen' : 'multiply';
 
       if (state.model.img && carImgWrap && carImg && carImgDesign) {
         const activeBodyImg =
@@ -826,34 +979,39 @@
         carImgDesign.style.webkitMaskPosition = 'center';
         carImgDesign.style.maskPosition = 'center';
         carImgDesign.style.backgroundColor = 'transparent';
-        carImgDesign.style.backgroundRepeat = 'repeat';
 
-        if (state.design.id === 'franjas') {
-          carImgDesign.style.backgroundImage = 'linear-gradient(115deg, transparent 22%, #ffffff 22%, #ffffff 29%, transparent 29%, transparent 32%, #f59e0b 32%, #f59e0b 37%, transparent 37%)';
+        if (state.design.id === 'horizontales') {
+          carImgDesign.style.backgroundImage =
+            'linear-gradient(to bottom, transparent 56%, #f8fafc 56%, #f8fafc 60%, transparent 60%, transparent 63%, #f59e0b 63%, #f59e0b 67%, transparent 67%)';
+          carImgDesign.style.backgroundSize = '100% 100%';
+          carImgDesign.style.mixBlendMode = 'normal';
+          carImgDesign.style.opacity = '0.92';
+        } else if (state.design.id === 'franjas') {
+          carImgDesign.style.backgroundImage =
+            'linear-gradient(115deg, transparent 22%, #ffffff 22%, #ffffff 29%, transparent 29%, transparent 32%, #f59e0b 32%, #f59e0b 37%, transparent 37%)';
           carImgDesign.style.backgroundSize = '100% 100%';
           carImgDesign.style.mixBlendMode = 'overlay';
           carImgDesign.style.opacity = '0.85';
-        } else if (state.design.id === 'bitono') {
-          carImgDesign.style.backgroundImage = 'linear-gradient(to bottom, transparent 58%, #0f172a 58%)';
-          carImgDesign.style.backgroundSize = '100% 100%';
-          carImgDesign.style.mixBlendMode = 'multiply';
-          carImgDesign.style.opacity = '0.75';
         } else if (state.design.id === 'panal') {
-          carImgDesign.style.backgroundImage = 'radial-gradient(circle, transparent 35%, rgba(15,23,42,0.55) 36%, rgba(15,23,42,0.55) 55%, transparent 56%)';
-          carImgDesign.style.backgroundSize = '18px 18px';
-          carImgDesign.style.mixBlendMode = 'multiply';
-          carImgDesign.style.opacity = '0.65';
-        } else if (state.design.id === 'militar') {
-          carImgDesign.style.backgroundColor = '#4d7c0f';
-          carImgDesign.style.backgroundImage = 'radial-gradient(circle at 20% 30%, #365314 16%, transparent 17%), radial-gradient(circle at 70% 65%, #1c1917 20%, transparent 21%)';
-          carImgDesign.style.backgroundSize = '90px 70px';
-          carImgDesign.style.mixBlendMode = 'multiply';
-          carImgDesign.style.opacity = '0.75';
+          carImgDesign.style.backgroundImage = [
+            'radial-gradient(circle at 25% 25%, rgba(248,250,252,0.55) 18%, transparent 20%)',
+            'radial-gradient(circle at 75% 75%, rgba(148,163,184,0.6) 22%, transparent 24%)',
+            'radial-gradient(circle at 50% 50%, transparent 34%, rgba(15,23,42,0.72) 36%, rgba(15,23,42,0.72) 52%, transparent 54%)'
+          ].join(',');
+          carImgDesign.style.backgroundSize = '24px 24px';
+          carImgDesign.style.mixBlendMode = 'normal';
+          carImgDesign.style.opacity = '0.78';
         } else if (state.design.id === 'retro') {
-          carImgDesign.style.backgroundImage = 'repeating-linear-gradient(90deg, #f59e0b 0px, #f59e0b 14px, #ef4444 14px, #ef4444 28px, #fef08a 28px, #fef08a 42px)';
+          carImgDesign.style.backgroundImage =
+            'repeating-linear-gradient(90deg, #f59e0b 0px, #f59e0b 14px, #ef4444 14px, #ef4444 28px, #fef08a 28px, #fef08a 42px)';
           carImgDesign.style.backgroundSize = '100% 100%';
           carImgDesign.style.mixBlendMode = 'overlay';
           carImgDesign.style.opacity = '0.65';
+        } else if (state.design.id === 'bitono') {
+          carImgDesign.style.backgroundImage = `linear-gradient(to bottom, transparent 58%, ${bitonoHex} 58%)`;
+          carImgDesign.style.backgroundSize = '100% 100%';
+          carImgDesign.style.mixBlendMode = bitonoBlend;
+          carImgDesign.style.opacity = '0.82';
         } else {
           carImgDesign.style.backgroundImage = 'none';
           carImgDesign.style.opacity = '0';
@@ -875,11 +1033,12 @@
           designLayer.innerHTML = `
             <polygon points="105,150 155,150 235,68 185,68" fill="#f8fafc" opacity="0.85" />
             <polygon points="168,150 184,150 264,68 248,68" fill="#f59e0b" opacity="0.95" />`;
-        } else if (state.design.id === 'militar') {
-          designLayer.innerHTML = `<path d="${state.model.path}" fill="url(#camoPattern)" />`;
+        } else if (state.design.id === 'horizontales') {
+          designLayer.innerHTML = `
+            <rect x="55" y="122" width="393" height="6" fill="#f8fafc" opacity="0.9" />
+            <rect x="55" y="131" width="393" height="6" fill="#f59e0b" opacity="0.95" />`;
         } else if (state.design.id === 'bitono') {
-          designLayer.innerHTML = `<path d="M55,150 L448,150 L448,132 L55,132 Z" fill="#0f172a" opacity="0.72" />
-                                   <line x1="56" y1="132" x2="446" y2="132" stroke="#f8fafc" stroke-width="3" />`;
+          designLayer.innerHTML = `<path d="M55,150 L448,150 L448,132 L55,132 Z" fill="${bitonoHex}" opacity="0.72" />`;
         } else {
           designLayer.innerHTML = `<path d="${state.model.path}" fill="url(#rallyPattern)" />`;
         }
@@ -890,8 +1049,9 @@
       if (wheelRear) wheelRear.innerHTML = drawWheel(132, 154, state.wheel);
       if (wheelFront) wheelFront.innerHTML = drawWheel(366, 154, state.wheel);
 
+      const bitonoTxt = state.design.id === 'bitono' ? ` (${state.bitonoColor})` : '';
       document.getElementById('previewCarCaption').textContent =
-        `Modelo: ${state.model.name} | Color: ${state.carColor.name} | Diseño: ${state.design.name} | Llantas: ${state.wheel.name}`;
+        `Modelo: ${state.model.name} | Color: ${state.carColor.name} | Diseño: ${state.design.name}${bitonoTxt} | Llantas: ${state.wheel.name}`;
 
       document.getElementById('suitBase').setAttribute('fill', state.suitColor.hex);
       const suitLayer = document.getElementById('suitDesignLayer');
@@ -913,6 +1073,102 @@
         `Uniforme: ${state.suitColor.name} | Mameluco: ${state.suitDesign.name}`;
     }
 
+    function renderPanelControl(payload) {
+      state.panelData = payload;
+      const stage1 = (payload.stages || []).find(s => s.stage_id === 'etapa-1') || payload.stages?.[0];
+      document.getElementById('stage1Title').textContent = stage1?.stage_name || 'Buenos Aires - La Pampa';
+      document.getElementById('stage1Points').textContent = `${stage1?.total_points ?? 0} / ${stage1?.total_max ?? 0} pts`;
+      document.getElementById('panelTeamSubtitle').textContent = `${payload.team?.team_name || state.teamName} · #${String(payload.team?.car_num || state.carNum).padStart(2, '0')}`;
+
+      const rows = (stage1?.activities || []).map(a =>
+        `<tr><td>${a.activity_name}</td><td><strong>${a.points}</strong> / ${a.max_points}</td><td>${a.note || '—'}</td></tr>`
+      ).join('');
+      document.getElementById('activitiesBody').innerHTML = rows || '<tr><td colspan="3">Todavía no hay actividades cargadas.</td></tr>';
+
+      const photoBox = document.getElementById('teamPhotoBox');
+      if (payload.team?.photo_url) {
+        photoBox.innerHTML = `<img src="${payload.team.photo_url}" alt="Foto de integrantes" />`;
+      } else {
+        photoBox.innerHTML = '<span class="caption">Foto de integrantes pendiente de carga</span>';
+      }
+    }
+
+    async function fetchTeamData(teamId, pin) {
+      const cleanTeam = teamId.trim().toLowerCase();
+      const cleanPin = pin.trim();
+
+      if (!SHEET_API_URL) {
+        const demo = DEMO_TEAMS[cleanTeam];
+        if (!demo || demo.pin !== cleanPin) {
+          throw new Error('Usuario o PIN incorrecto (modo demo).');
+        }
+        return { ok: true, team: demo.team, stages: demo.stages };
+      }
+
+      const url = `${SHEET_API_URL}?team=${encodeURIComponent(cleanTeam)}&pin=${encodeURIComponent(cleanPin)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'No se pudo validar el ingreso.');
+      return data;
+    }
+
+    function applyTeamSession(teamId, pin, payload) {
+      state.teamId = teamId.trim().toLowerCase();
+      state.pin = pin.trim();
+      const t = payload.team || {};
+      state.teamName = t.team_name || state.teamName;
+      state.carNum = t.car_num || state.carNum;
+      state.bitonoColor = t.bitono_color === 'blanco' ? 'blanco' : 'negro';
+      state.carColor = COLORS.find(c => c.id === t.color_id) || state.carColor;
+      state.design = DESIGNS.find(d => d.id === t.design_id) || state.design;
+      state.wheel = WHEELS.find(w => w.id === t.wheel_id) || state.wheel;
+
+      document.getElementById('teamNameInput').value = state.teamName;
+      document.getElementById('carNumInput').value = parseInt(state.carNum, 10) || 1;
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+
+      initButtons();
+      render();
+      renderPanelControl(payload);
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('loginError');
+      errEl.classList.remove('open');
+      const teamId = document.getElementById('loginTeamInput').value;
+      const pin = document.getElementById('loginPinInput').value;
+
+      try {
+        const payload = await fetchTeamData(teamId, pin);
+        sessionStorage.setItem('escuderiaSession', JSON.stringify({ teamId, pin, payload }));
+        applyTeamSession(teamId, pin, payload);
+      } catch (err) {
+        errEl.textContent = err.message || 'Error al ingresar.';
+        errEl.classList.add('open');
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      sessionStorage.removeItem('escuderiaSession');
+      document.getElementById('appShell').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'block';
+      document.getElementById('loginPinInput').value = '';
+    });
+
+    document.getElementById('btnRefreshPanel').addEventListener('click', async () => {
+      const statusEl = document.getElementById('panelStatusText');
+      statusEl.textContent = 'Actualizando puntaje...';
+      try {
+        const payload = await fetchTeamData(state.teamId, state.pin);
+        renderPanelControl(payload);
+        statusEl.textContent = 'Puntaje actualizado.';
+      } catch (err) {
+        statusEl.textContent = err.message || 'No se pudo actualizar.';
+      }
+    });
+
     document.getElementById('teamNameInput').value = state.teamName;
     document.getElementById('teamNameInput').addEventListener('input', e => {
       state.teamName = e.target.value;
@@ -931,6 +1187,7 @@
       state.model = MODELS[0];
       state.carColor = COLORS[1];
       state.design = DESIGNS[0];
+      state.bitonoColor = 'negro';
       state.wheel = WHEELS[0];
       state.teamName = 'Escudería Relámpago';
       state.carNum = '01';
@@ -943,21 +1200,23 @@
     });
 
     function getSummaryText() {
+      const bitonoTxt = state.design.id === 'bitono' ? ` (${state.bitonoColor})` : '';
       return `Escudería: ${state.teamName || 'Sin nombre'} (#${String(state.carNum).padStart(2, '0')})\n` +
              `Modelo: ${state.model.name}\n` +
              `Color del vehículo: ${state.carColor.name}\n` +
-             `Diseño del vehículo: ${state.design.name}\n` +
+             `Diseño del vehículo: ${state.design.name}${bitonoTxt}\n` +
              `Llantas: ${state.wheel.name}\n` +
              `Color del uniforme: ${state.suitColor.name}\n` +
              `Diseño del mameluco: ${state.suitDesign.name}`;
     }
 
     document.getElementById('btnConfirm').addEventListener('click', () => {
+      const bitonoTxt = state.design.id === 'bitono' ? ` (${state.bitonoColor})` : '';
       document.getElementById('summaryContent').innerHTML =
         `<strong>Escudería:</strong> ${state.teamName || 'Sin nombre'} <strong>#${String(state.carNum).padStart(2, '0')}</strong><br>` +
         `<strong>1. Modelo:</strong> ${state.model.name}<br>` +
         `<strong>2. Color del auto:</strong> ${state.carColor.name}<br>` +
-        `<strong>3. Diseño:</strong> ${state.design.name}<br>` +
+        `<strong>3. Diseño:</strong> ${state.design.name}${bitonoTxt}<br>` +
         `<strong>4. Llantas:</strong> ${state.wheel.name}<br>` +
         `<strong>7. Color del uniforme:</strong> ${state.suitColor.name}<br>` +
         `<strong>8. Diseño del mameluco:</strong> ${state.suitDesign.name}`;
@@ -988,8 +1247,18 @@
       buildButtons('suitDesignOpts', SUIT_DESIGNS, 'suitDesign');
     }
 
-    initButtons();
-    render();
+    // Restaurar sesión si existe en sessionStorage
+    const savedSession = sessionStorage.getItem('escuderiaSession');
+    if (savedSession) {
+      try {
+        const parsed = JSON.parse(savedSession);
+        if (parsed?.teamId && parsed?.payload) {
+          applyTeamSession(parsed.teamId, parsed.pin || '', parsed.payload);
+        }
+      } catch (_) {
+        sessionStorage.removeItem('escuderiaSession');
+      }
+    }
   </script>
 </body>
 </html>
